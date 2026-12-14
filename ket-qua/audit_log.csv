@@ -15,7 +15,7 @@ sequence_04,4,90,,P3,no_support: < 10 pts,Xac nhan ghost box: cuboid xanh tren m
 sequence_04,6,8,,P3,box_overlap_bev: BEV IoU=0.95 with t10,Xac nhan chong lap 2 cuboid (track 8 va track 10) tren cung mot cum diem xe
 sequence_04,4,90,cam01,P3,iou_2d_3d: IoU=0.04,Xac nhan ghost projection: cuboid chieu len cam01 khong trung voi xe nao
 sequence_04,4,90,cam05,P3,iou_2d_3d: IoU=0.04,Xac nhan ghost projection: cuboid chieu len cam05 khong trung voi xe nao
-sequence_05,12,,cam01,P3,calib_step: 0.75 deg,Xac nhan lech calib nhe tren cam01: cuboid chieu len anh bi lech doc nhe so voi than xe trong khi cam03/cam05 khop
+sequence_05,12,1,cam01,P3,calib_step: 0.75 deg,Xac nhan lech calib nhe tren cam01: cuboid chieu len anh bi lech doc nhe so voi than xe trong khi cam03/cam05 khop
 sequence_05,14,3,,P3,implied_speed: 95 m/s,Xac nhan ID swap giua track 3 va track 8 (frame 14 cuboid van om khit cum diem xe)
 sequence_05,14,8,,P3,implied_speed: 91 m/s,Xac nhan ID swap giua track 3 va track 8 (frame 14 cuboid van om khit cum diem xe)
 sequence_05,14,3,,P3,accel_spike: 947 m/s^2,Xac nhan ID swap tai frame 14 cung voi implied_speed
