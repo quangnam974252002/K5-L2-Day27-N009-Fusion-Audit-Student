@@ -23,6 +23,7 @@ DEFAULTS = {
     "calib_deg": 0.5, "calib_min_frames": 3, "moving_px": 6.0, "moving_speed_ms": 1.0,
     "size_cv": 0.05, "yaw_jump_deg": 120, "v_max_car_ms": 50, "no_support_frames": 3,
     "min_points": 10, "match_gate_px": 120,
+    "ground_tol_m": 0.30, "max_bev_iou": 0.50, "max_accel_ms2": 60.0, "min_iou_2d": 0.55,
     "car_size_range": {"l": [3.0, 6.0], "w": [1.4, 2.3], "h": [1.2, 2.2]},
     "rules_on": ["calib_step", "moving_only", "size_plausible", "size_drift", "implied_speed", "no_support"],
 }
@@ -201,6 +202,117 @@ def no_support(ctx):
                 bad.append(row["frame"])
         for start, end in runs(bad, th["no_support_frames"]):
             out.append(flag(ctx, "support", "no_support", f"< {th['min_points']} pts", "", tid, start, end))
+    return out
+
+
+def _iou2d(a, b):
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    aa = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    bb = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    return inter / (aa + bb - inter + 1e-9)
+
+
+def _bev_aabb(obj):
+    c, s = abs(math.cos(obj["yaw"])), abs(math.sin(obj["yaw"]))
+    hx = 0.5 * (obj["l"] * c + obj["w"] * s)
+    hy = 0.5 * (obj["l"] * s + obj["w"] * c)
+    return (obj["x"] - hx, obj["y"] - hy, obj["x"] + hx, obj["y"] + hy)
+
+
+@rule("floating_box")
+def floating_box(ctx):
+    """Branch C rule 1: cuboid bottom deviates from ground plane z = -1.8 m beyond tolerance."""
+    tol, out = ctx["th"]["ground_tol_m"], []
+    for tid, rows in ctx["tracks"].items():
+        bad = [r["frame"] for r in rows if abs((r["z"] - r["h"] / 2) - (-1.8)) > tol]
+        for start, end in runs(bad):
+            worst = max(abs((r["z"] - r["h"] / 2) - (-1.8)) for r in rows if start <= r["frame"] <= end)
+            out.append(flag(ctx, "label", "floating_box", f"dz={worst:.2f} m", "", tid, start, end))
+    return out
+
+
+@rule("box_overlap_bev")
+def box_overlap_bev(ctx):
+    """Branch C rule 2: two cuboids in the same frame overlap heavily in BEV (duplicate label)."""
+    max_iou, pairs = ctx["th"]["max_bev_iou"], {}
+    for frame in ctx["labels"]:
+        objs = frame["objects"]
+        boxes = [_bev_aabb(o) for o in objs]
+        for i in range(len(objs)):
+            for j in range(i + 1, len(objs)):
+                ov = _iou2d(boxes[i], boxes[j])
+                if ov > max_iou:
+                    key = (min(objs[i]["track_id"], objs[j]["track_id"]), max(objs[i]["track_id"], objs[j]["track_id"]))
+                    pairs.setdefault(key, []).append((frame["frame"], ov))
+    out = []
+    for (t1, t2), hits in pairs.items():
+        by_f = dict(hits)
+        for start, end in runs(list(by_f), 2):
+            best = max(by_f[f] for f in range(start, end + 1))
+            out.append(flag(ctx, "label", "box_overlap_bev", f"BEV IoU={best:.2f} with t{t2}", "", t1, start, end))
+    return out
+
+
+@rule("accel_spike")
+def accel_spike(ctx):
+    """Branch C rule 3: unphysical acceleration between 3 consecutive frames (ID swap / jump)."""
+    lim, out = ctx["th"]["max_accel_ms2"], []
+    for tid, rows in ctx["tracks"].items():
+        bad = {}
+        for a, b, c in zip(rows, rows[1:], rows[2:]):
+            if b["frame"] == a["frame"] + 1 and c["frame"] == b["frame"] + 1:
+                dt1, dt2 = max(b["t"] - a["t"], 1e-6), max(c["t"] - b["t"], 1e-6)
+                v1 = np.array([b["x"] - a["x"], b["y"] - a["y"]]) / dt1
+                v2 = np.array([c["x"] - b["x"], c["y"] - b["y"]]) / dt2
+                acc = float(np.linalg.norm(v2 - v1) / dt2)
+                if acc > lim:
+                    bad[b["frame"]] = acc
+        for start, end in runs(list(bad)):
+            worst = max(bad[f] for f in range(start, end + 1))
+            out.append(flag(ctx, "label", "accel_spike", f"{worst:.0f} m/s^2", "", tid, start, end))
+    return out
+
+
+@rule("iou_2d_3d")
+def iou_2d_3d(ctx):
+    """Branch C rule 4: projected 3D cuboid has low 2D IoU with nearest 2D detection across frames."""
+    min_iou, min_len = ctx["th"]["min_iou_2d"], ctx["th"]["calib_min_frames"]
+    size, per_key = ctx["calib"]["image_size"], {}
+    for frame in ctx["labels"]:
+        idx = frame["frame"]
+        for cam, mounts in ctx["calib"]["cam_to_velo_by_frame"].items():
+            ext = velo_to_cam(mounts[idx])
+            K = ctx["calib"]["intrinsic"][cam]
+            dets = ctx["dets"][idx].get(cam) or []
+            for obj in frame["objects"]:
+                box = project_box(obj, K, ext, size)
+                if box is None:
+                    continue
+                cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+                if not (0 <= cx <= size[0] and 0 <= cy <= size[1]):
+                    continue
+                best = max((_iou2d(box, d) for d in dets), default=0.0)
+                if best < min_iou:
+                    per_key.setdefault((cam, obj["track_id"]), {})[idx] = best
+    out = []
+    for (cam, tid), by_f in sorted(per_key.items()):
+        for start, end in runs(list(by_f), min_len):
+            med = float(np.median([by_f[f] for f in range(start, end + 1)]))
+            out.append(flag(ctx, "consensus", "iou_2d_3d", f"IoU={med:.2f}", cam, tid, start, end))
+    return out
+
+
+@rule("track_gap")
+def track_gap(ctx):
+    """Branch C rule 5: missing frame(s) inside a track (fragmented or stitched track)."""
+    out = []
+    for tid, rows in ctx["tracks"].items():
+        for prev, cur in zip(rows, rows[1:]):
+            gap = cur["frame"] - prev["frame"] - 1
+            if gap > 0:
+                out.append(flag(ctx, "label", "track_gap", f"missing {gap} frames", "", tid, prev["frame"], cur["frame"]))
     return out
 
 

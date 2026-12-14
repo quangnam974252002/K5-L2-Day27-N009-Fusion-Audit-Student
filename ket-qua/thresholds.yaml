@@ -1,12 +1,17 @@
-calib_deg: 0.5          # tiêu chí lô, không đổi
-calib_min_frames: 3     # lý do: giữ mặc định; lệch liên tiếp qua 3 frame mới gắn cờ
-moving_px: 6.0          # lý do: giữ mặc định; residual health chưa tách xe đỗ/chạy theo camera
-moving_speed_ms: 1.0    # lý do: các track chậm nhất không quá 0.75 m/s, nhóm chạy từ 6.77 m/s
-size_cv: 0.05           # lý do: đa số bằng 0; ngoại lệ 0.1111 vượt mức kiểm tra 2 × 0.05
-yaw_jump_deg: 120       # lý do: có một track nhảy 180°, các track còn lại là 0°
-v_max_car_ms: 50        # lý do: giữ mặc định; speed_ms là tốc độ tổng thể, không phải tốc độ tức thời của luật
-no_support_frames: 3    # lý do: giữ mặc định; bảng health không có số điểm LiDAR trong cuboid
+# Day 27 · ngưỡng của nhóm N009 (Nhánh C). Mỗi dòng một lý do lấy từ phân bố thực tế trên seq 01–04.
+calib_deg: 0.5          # tiêu chí lô, không đổi (≈ 9 px tại tâm ảnh với fx = 1000 px)
+calib_min_frames: 3     # lý do: seq 02 sạch chỉ có tối đa 2 frame liên tiếp nhiễu nhẹ (gap 4.5 và 3.7 px ở cam03), còn lỗi thật kéo dài 10–12 frame (seq 01 cam03 f8–19, seq 03 cam05 f0–9)
+moving_px: 6.0          # lý do: trên 10/12 camera sạch (gồm seq 02) chênh lệch moving-static tối đa 4.5 px, còn lỗi đồng bộ seq 03 cam05 đạt 6.3–13.8 px (trung vị 9.7 px)
+moving_speed_ms: 1.0    # lý do: 25/41 track đứng yên trong track_health_01..04 có speed_ms <= 0.75 m/s, 16/41 track chạy có speed_ms >= 6.77 m/s; chọn 1.0 tách sạch hai nhóm
+size_cv: 0.05           # lý do: 38/41 track có size_cv = 0.0, 2 track đổi ID (seq 03 t4/t6) chỉ 0.021, chỉ 1 track size drift thật (seq 01 t3) đạt 0.1111; ngưỡng 0.05 (lệch >10%) tách rõ đuôi
+yaw_jump_deg: 120       # lý do: 40/41 track có max_yaw_jump_deg = 0.0 deg, duy nhất seq 03 t2 nhảy 180.0 deg; chọn 120 deg tránh cờ giả khi xe rẽ thật mà vẫn bắt trọn lật hướng
+v_max_car_ms: 40        # lý do: mọi bước khung xe chạy bình thường trên 4 seq đều <= 14.1 m/s (track_health max 13.36 m/s), còn cặp ID swap seq 03 t4/t6 nhảy 84.5 m/s; chọn 40 m/s tách rõ khoảng trống
+no_support_frames: 3    # lý do: mọi track thật trên 4 seq có >= 336 điểm LiDAR/frame, riêng box ma seq 04 t90 có 0 điểm suốt 8 frame liên tiếp (f4–11); chọn 3 frame tránh cờ giả khi khuất 1–2 frame
 min_points: 10
 match_gate_px: 120
+ground_tol_m: 0.30      # lý do: đáy cuboid z-h/2 của mọi track bình thường trên 4 seq nằm trong [-1.90, -1.71] m (lệch <= 0.10 m quanh -1.80 m); chọn 0.30 m bắt box lơ lửng
+max_bev_iou: 0.70       # lý do: đã nâng từ 0.50 lên 0.70 (kèm >=2 frame) sau khi seq 02 sạch báo cờ giả BEV IoU=0.52 ở f0 giữa t7 và t9
+max_accel_ms2: 60.0     # lý do: gia tốc bước khung do nhiễu trên track sạch <= 25.8 m/s^2, còn cặp ID swap seq 03 t4/t6 vọt lên 849.8 m/s^2; chọn 60 m/s^2 tách rõ nhiễu
+min_iou_2d: 0.55        # lý do: trên các camera sạch (seq 02) IoU 2D–3D tối thiểu là 0.82 (trung vị 0.95), còn box ma seq 04 t90 rơi về 0.03 và vùng lệch mạnh rơi < 0.45
 car_size_range: {l: [3.0, 6.0], w: [1.4, 2.3], h: [1.2, 2.2]}
-rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support]
+rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support, floating_box, box_overlap_bev, accel_spike, iou_2d_3d, track_gap]
