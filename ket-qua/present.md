@@ -4,23 +4,23 @@
 
 ## Slide 1 · Thông tin nhóm & Tóm tắt quyết định lô
 
-- **Nhóm:** N009 · **Lớp:** K5L2 · **Nhánh:** A / B / C
+- **Nhóm:** N009 · **Lớp:** K5L2 · **Nhánh:** C
 - **Thành viên:** P1 (Trần Đức Hải), P2 (Đào Vũ Ngọc Anh), P3 (Nguyễn Sơn Tùng), P4 (Phạm Quang Nam)
 - **Tóm tắt quyết định:**
-  - `sequence_01`: *(Release / Hold / Rework)*
-  - `sequence_02`: *(Release / Hold / Rework)*
-  - `sequence_03`: *(Release / Hold / Rework)*
-  - `sequence_04`: *(Release / Hold / Rework)*
-  - `sequence_05` (Holdout): *(Release / Hold / Rework)*
+  - `sequence_01`: Rework (`cam03` lệch calib `1.10 deg`, `track 3` size drift, `track 7` lệch 2D–3D)
+  - `sequence_02`: Release (0 cờ)
+  - `sequence_03`: Rework (`cam05` lệch sync `9.7 px`, `track 4 & 6` ID swap `84 m/s`)
+  - `sequence_04`: Rework (`track 5` kéo dài box, `track 90` ghost box, `track 8 & 10` chồng lấp BEV)
+  - `sequence_05` (Holdout): Rework / Hold (`cam01` lệch calib `0.75 deg`, `track 3 & 8` nhảy vị trí / ID swap)
 
 ---
 
 ## Slide 2 · T1–T2 · Ba nhân chứng, Sức khỏe track & Ngưỡng
 
 - **T1 (Frame 0, `sequence_01`):**
-  - Xe đỗ track: `...`
-  - Xe chạy track: `...`
-  - Nhân chứng bất đồng (nếu có): `...`
+  - Xe đỗ track: `track_id 1, sequence 01; cuboid chưa ôm hết lidar.`
+  - Xe chạy track: `track_id 10, sequence 01; cuboid chưa ôm hết lidar.`
+  - Nhân chứng bất đồng (nếu có): `một số điểm LiDAR nằm ngoài cuboid ở cả hai track.`
 - **T2 (`ket-qua/thresholds.yaml` & `track_health_01..04.csv`):**
   - Ngưỡng đã chọn và lý do từ phân bố: *(điền từ P1)*
   - Tổng hợp bất thường chính: *(điền số liệu)*
@@ -41,7 +41,7 @@
 ## Slide 4 · T4 · Kiểm tra Holdout (`sequence_05`) & Nguyên nhân gốc
 
 - **Tag:** `lock-d27`
-- **Kết quả `ket-qua/flags_holdout.csv`:** *(điền số cờ và chi tiết sau khi chạy T4)*
+- **Kết quả `ket-qua/flags_holdout.csv`:** **5 cờ** (`cam01` frame 12–19 `calib_step = 0.75 deg`; `track 3` frame 14–15 `implied_speed = 95 m/s`, `accel_spike = 947 m/s^2`; `track 8` frame 14–15 `implied_speed = 91 m/s`, `accel_spike = 943 m/s^2`).
 - **Phân loại nguyên nhân gốc (LBL / MDL / SNS / PRC):**
   - `LBL` (Nhãn): `seq03` ID swap (`track 4, 6`); `seq04` kéo dài box (`track 5`), ghost box (`track 90`), chồng lấp box (`track 8 & 10`).
   - `MDL` (Mô hình): *(nếu có)*
@@ -54,6 +54,6 @@
 
 - **Kiểm tra QC 6 (`ket-qua/qc6.csv`):** *(xác nhận mỗi nhận định có một con số — P4)*
 - **Quyết định cuối cùng (`ket-qua/decision.md`):**
-  - **Release:** `...`
-  - **Hold (kèm điều kiện kiểm thêm):** `...`
-  - **Rework (kèm nguyên nhân gốc):** `...`
+  - **Release:** `sequence_02` (0 cờ trong `flags_02.csv`)
+  - **Hold (kèm điều kiện kiểm thêm):** `sequence_05` (Holdout — kiểm tra thêm `cam01` `calib_step = 0.75 deg` và `track 3, 8` trên CVAT)
+  - **Rework (kèm nguyên nhân gốc):** `sequence_01` (`SNS` calib `cam03`, `LBL` `track 3`), `sequence_03` (`SNS` sync `cam05`, `LBL` ID swap `track 4, 6`), `sequence_04` (`LBL` `track 5`, ghost `track 90`, chồng lấp `track 8, 10`)
