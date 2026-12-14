@@ -22,8 +22,8 @@
   - Xe chạy track: `track_id 10, sequence 01; cuboid chưa ôm hết lidar.`
   - Nhân chứng bất đồng (nếu có): `một số điểm LiDAR nằm ngoài cuboid ở cả hai track.`
 - **T2 (`ket-qua/thresholds.yaml` & `track_health_01..04.csv`):**
-  - Ngưỡng đã chọn và lý do từ phân bố: *(điền từ P1)*
-  - Tổng hợp bất thường chính: *(điền số liệu)*
+  - Ngưỡng đã chọn và lý do từ phân bố: `calib_deg=0.5°` giữ theo tiêu chí lô; `calib_min_frames=3` vì nhiễu sạch tối đa 2 frame, lỗi thật kéo dài 10–12 frame; `moving_px=6` vì camera sạch lệch moving–static tối đa 4.5 px, còn seq03/cam05 đạt 6.3–13.8 px (trung vị 9.7 px). `moving_speed_ms=1.0` tách nhóm đứng yên (25/41, ≤0.75 m/s) khỏi nhóm chạy (16/41, ≥6.77 m/s); `size_cv=0.05` tách 38/41 track có size_cv=0 khỏi seq01/t3 ở 0.1111; `yaw_jump_deg=120` bắt seq03/t2 nhảy 180° trong khi 40/41 track không nhảy. `v_max_car_ms=40` nằm giữa mức bình thường ≤14.1 m/s và ID swap 84.5 m/s; `no_support_frames=3` bắt ghost seq04/t90 có 0 điểm trong 8 frame. Nhánh C: `ground_tol_m=0.30`, `max_bev_iou=0.70` trong ≥2 frame, `max_accel_ms2=60`, `min_iou_2d=0.55`.
+  - Tổng hợp bất thường chính: seq01/t3 size drift (`size_cv=0.1111`); seq03/t2 yaw flip (`180°`) và t4/t6 ID swap (`84.5 m/s`); seq04/t90 ghost box (`0` điểm LiDAR trong 8 frame). Ngưỡng BEV được nâng từ 0.50 lên 0.70 sau cờ giả trên seq02 (`IoU=0.52`).
 
 ---
 
