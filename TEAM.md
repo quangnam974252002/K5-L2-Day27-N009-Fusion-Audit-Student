@@ -4,7 +4,7 @@
 
 - Tên nhóm (mã nhóm): N009
 - Lớp / Level: K5L2
-- Nhánh thực hiện: A / B / C
+- Nhánh thực hiện: C
 - Repo nhóm: `K5-L2-DAY27-N009-FusionAudit`
 
 ## Thành viên
@@ -24,9 +24,9 @@ Chia sequence 01–04 cho các máy: một sequence chỉ nằm trên một máy
 
 ## Ghi nhận T1 · Ba nhân chứng (frame 0, sequence 01)
 
-- Xe đỗ track: ...
-- Xe chạy track: ...
-- Nhân chứng đang bất đồng (nếu có): ...
+- Xe đỗ track: track_id 1, sequence 01; cuboid chưa ôm hết lidar.
+- Xe chạy track: track_id 10, sequence 01; cuboid chưa ôm hết lidar.
+- Nhân chứng đang bất đồng (nếu có): một số điểm LiDAR nằm ngoài cuboid ở cả hai track.
 
 ## Cá nhân
 

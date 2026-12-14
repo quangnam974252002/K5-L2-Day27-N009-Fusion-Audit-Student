@@ -1,0 +1,12 @@
+calib_deg: 0.5          # tiêu chí lô, không đổi
+calib_min_frames: 3     # lý do: giữ mặc định; lệch liên tiếp qua 3 frame mới gắn cờ
+moving_px: 6.0          # lý do: giữ mặc định; residual health chưa tách xe đỗ/chạy theo camera
+moving_speed_ms: 1.0    # lý do: các track chậm nhất không quá 0.75 m/s, nhóm chạy từ 6.77 m/s
+size_cv: 0.05           # lý do: đa số bằng 0; ngoại lệ 0.1111 vượt mức kiểm tra 2 × 0.05
+yaw_jump_deg: 120       # lý do: có một track nhảy 180°, các track còn lại là 0°
+v_max_car_ms: 50        # lý do: giữ mặc định; speed_ms là tốc độ tổng thể, không phải tốc độ tức thời của luật
+no_support_frames: 3    # lý do: giữ mặc định; bảng health không có số điểm LiDAR trong cuboid
+min_points: 10
+match_gate_px: 120
+car_size_range: {l: [3.0, 6.0], w: [1.4, 2.3], h: [1.2, 2.2]}
+rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support]
