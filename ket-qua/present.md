@@ -30,7 +30,7 @@
 ## Slide 3 · T3 · Xác nhận cờ & Quỹ 30 lượt mở ảnh (`audit_log.csv`)
 
 - **Tổng số cờ từ `flags_01..04.csv`:** 16 cờ (`seq01`: 3, `seq02`: 0, `seq03`: 8, `seq04`: 5)
-- **Số lượt mở ảnh đã dùng:** `16 / 30` lượt (trong ngân sách)
+- **Số lượt mở ảnh đã dùng:** `21 / 30` lượt (trong ngân sách, gồm 16 lượt `seq01..04` + 5 lượt `seq05`)
 - **Kết quả xác nhận nổi bật trên CVAT:**
   - `sequence_01`: Xác nhận lệch calib trên `cam03` (frame 8, 10, 11); `cam01`/`cam05` khớp.
   - `sequence_03`: Xác nhận lệch sync trên `cam05` (frame 0, 12) và nhảy vị trí / ID swap ở `track 4, 6` (frame 11).

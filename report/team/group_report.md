@@ -10,7 +10,7 @@
 
 - Bảng ngưỡng đã khóa tại tag `lock-d27`: xem `ket-qua/thresholds.yaml`
 - Bảng đúng/sai bộ kiểm tra và tách calibration vs đồng bộ: xem `ket-qua/check_report.md`
-- Quỹ lượt mở ảnh đã dùng: `16 / 30` lượt (chi tiết trong `ket-qua/audit_log.csv`)
+- Quỹ lượt mở ảnh đã dùng: `21 / 30` lượt (chi tiết trong `ket-qua/audit_log.csv`)
 
 ## 3. Kết quả sequence kiểm tra (sequence 05)
 
