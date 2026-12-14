@@ -6,12 +6,12 @@
 
 - **Nhóm:** N009 · **Lớp:** K5L2 · **Nhánh:** C
 - **Thành viên:** P1 (Trần Đức Hải), P2 (Đào Vũ Ngọc Anh), P3 (Nguyễn Sơn Tùng), P4 (Phạm Quang Nam)
-- **Tóm tắt quyết định:**
-  - `sequence_01`: Rework (`cam03` lệch calib `1.10 deg`, `track 3` size drift, `track 7` lệch 2D–3D)
-  - `sequence_02`: Release (0 cờ)
-  - `sequence_03`: Rework (`cam05` lệch sync `9.7 px`, `track 4 & 6` ID swap `84 m/s`)
-  - `sequence_04`: Rework (`track 5` kéo dài box, `track 90` ghost box, `track 8 & 10` chồng lấp BEV)
-  - `sequence_05` (Holdout): Rework / Hold (`cam01` lệch calib `0.75 deg`, `track 3 & 8` nhảy vị trí / ID swap)
+- **Tóm tắt quyết định (đơn vị nhỏ nhất, chi tiết ở Slide 5):**
+  - `sequence_01`: **Hold** `cam03` từ frame 8 (calib `1.10°`); **Rework** `track 3` f10–19 (`size_cv 0.111`)
+  - `sequence_02`: **Release** cả 3 camera (0 cờ)
+  - `sequence_03`: **Hold** `cam05` f0–13 (sync, chênh `+7.51 px`); **Rework** `track 2` (yaw `180°`), `track 4 & 6` (ID swap `84 m/s`)
+  - `sequence_04`: **Rework** `track 90` (box ma, `0` điểm), `track 5` (`l = 9.50 m`), `track 8 & 10` (BEV IoU `0.95`)
+  - `sequence_05` (Holdout): **Hold** `cam01` từ frame 12 (calib `0.75°`); **Rework** `track 3 & 8` f14–15 (ID swap `95/91 m/s`)
 
 ---
 
@@ -42,18 +42,23 @@
 
 - **Tag:** `lock-d27`
 - **Kết quả `ket-qua/flags_holdout.csv`:** **5 cờ** (`cam01` frame 12–19 `calib_step = 0.75 deg`; `track 3` frame 14–15 `implied_speed = 95 m/s`, `accel_spike = 947 m/s^2`; `track 8` frame 14–15 `implied_speed = 91 m/s`, `accel_spike = 943 m/s^2`).
-- **Phân loại nguyên nhân gốc (LBL / MDL / SNS / PRC):**
-  - `LBL` (Nhãn): `seq03` ID swap (`track 4, 6`); `seq04` kéo dài box (`track 5`), ghost box (`track 90`), chồng lấp box (`track 8 & 10`).
-  - `MDL` (Mô hình): *(nếu có)*
-  - `SNS` (Cảm biến / Calib / Sync): `seq01` lệch calib `cam03`; `seq03` lệch sync `cam05`.
-  - `PRC` (Quy trình): *(nếu có)*
+- **Phân loại nguyên nhân gốc (LBL / MDL / SNS / PRC) — khớp `ket-qua/qc6.csv`:**
+  - `LBL` (Nhãn): `seq01 track 3` size drift (`size_cv 0.111`); `seq03 track 2` yaw (`180°`), `track 4 & 6` ID swap (`84 m/s`); `seq04 track 5` (`l = 9.50 m`), `track 8 & 10` (BEV IoU `0.95`); `seq05 track 3 & 8` ID swap (`95/91 m/s`)
+  - `MDL` (Mô hình): `seq04 track 90` box ma (`0` điểm LiDAR trong `8` frame; IoU 2D–3D `0.04` trên `cam01`, `cam05`)
+  - `SNS` (Cảm biến): calib `seq01 cam03` (`1.10°`, từ f8) và `seq05 cam01` (`0.75°`, từ f12); sync `seq03 cam05` (chạy − đỗ `+7.51 px`, chấp nhận cả `PRC`)
+  - `PRC` (Quy trình): không có dòng nào
 
 ---
 
-## Slide 5 · T5 · Quyết định lô & Phiếu QC 6 (`qc6.csv`)
+## Slide 5 · T5 · Quyết định lô & Phiếu QC 6 (`qc6.csv`) — P4
 
-- **Kiểm tra QC 6 (`ket-qua/qc6.csv`):** *(xác nhận mỗi nhận định có một con số — P4)*
-- **Quyết định cuối cùng (`ket-qua/decision.md`):**
-  - **Release:** `sequence_02` (0 cờ trong `flags_02.csv`)
-  - **Hold (kèm điều kiện kiểm thêm):** `sequence_05` (Holdout — kiểm tra thêm `cam01` `calib_step = 0.75 deg` và `track 3, 8` trên CVAT)
-  - **Rework (kèm nguyên nhân gốc):** `sequence_01` (`SNS` calib `cam03`, `LBL` `track 3`), `sequence_03` (`SNS` sync `cam05`, `LBL` ID swap `track 4, 6`), `sequence_04` (`LBL` `track 5`, ghost `track 90`, chồng lấp `track 8, 10`)
+- **Phiếu QC 6:** `15` dòng camera × sequence → `3` Hold (`SNS`), `2` Rework (`MDL`), `10` Release; cờ đã xem `21/21` đúng, `0` sai
+- **Hold — cảm biến, mở lại khi đạt con số:**
+  - `seq01 cam03` từ f8 (`1.10°`; xe đỗ `15.84 px`, xe chạy `13.28 px`) → hiệu chỉnh lại, xe đỗ `≤ 3.5 px`, `calib_step < 0.5°`
+  - `seq03 cam05` f0–13 (chạy − đỗ `+7.51 px`; dốc `a = 1.981 px/(m/s)`) → bù timestamp, chênh `< 6.0 px`, `a ≈ 0`
+  - `seq05 cam01` từ f12 (`0.75°`; xe đỗ `13.40 px`, xe chạy `12.41 px`) → hiệu chỉnh lại, xe đỗ `≤ 3.5 px`, `calib_step < 0.5°`
+- **Rework — nhãn, theo track × đoạn frame:**
+  - `seq04 track 90` f4–11: xóa box ma (`0` điểm, IoU `0.04`)
+  - `seq01 track 3` f10–19 về `size_cv < 0.05`; `seq03 track 2` f6–9 về yaw jump `< 120°`; `seq04 track 5` về `l ∈ [3.0, 6.0] m`; `seq04 track 8 & 10` về BEV IoU `< 0.70`
+  - ID swap `seq03 track 4 & 6` (f11), `seq05 track 3 & 8` (f14) → tốc độ bước khung `≤ 40 m/s`
+- **Release:** `seq02` cả 3 camera (xe đỗ `1.60–2.07 px`); `5` camera Release khác ở seq01/03/04 có chênh chạy − đỗ trong `[−0.48, +1.46] px`; `seq05 cam03, cam05` xe đỗ `2.29 / 2.18 px`

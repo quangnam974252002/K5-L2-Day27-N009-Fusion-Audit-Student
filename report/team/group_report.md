@@ -22,13 +22,27 @@ Tóm tắt cờ phát hiện trong `ket-qua/flags_holdout.csv` sau tag `lock-d27
 
 ## 4. Quyết định bàn giao và điều kiện
 
-Tổng hợp quyết định theo đơn vị nhỏ nhất (chi tiết trong `ket-qua/qc6.csv` và `ket-qua/decision.md`):
+Tổng hợp quyết định theo đơn vị nhỏ nhất (chi tiết trong `ket-qua/qc6.csv` và `ket-qua/decision.md`). Lỗi cảm biến (`SNS`) → **Hold** chờ hiệu chỉnh/đồng bộ lại; lỗi nhãn hoặc box ma (`LBL`/`MDL`) → **Rework**. Cờ đã xem: `21/21` đúng, `0` sai.
 
-- `sequence_01`: Rework (`cam03` lệch calibration `1.10 deg`, `track 3` size drift, `track 7` lệch 2D–3D).
-- `sequence_02`: Release (0 cờ trong `flags_02.csv`).
-- `sequence_03`: Rework (`cam05` lệch sync `9.7 px`, `track 4 & 6` ID swap `84 m/s`).
-- `sequence_04`: Rework (`track 5` kéo dài box, `track 90` ghost box, `track 8 & 10` chồng lấp BEV).
-- `sequence_05` (Holdout): Rework / Hold (`cam01` lệch calibration `0.75 deg`, `track 3 & 8` nhảy vị trí / ID swap).
+- `sequence_01`:
+  - **Hold** `cam03` từ frame 8 (`SNS`, calibration): `calib_step 1.10°`; xe đỗ `15.84 px`, xe chạy `13.28 px`; CUSUM bắt đầu f8. Mở lại khi hiệu chỉnh lại và xe đỗ `≤ 3.5 px`, `calib_step < 0.5°`. IoU 2D–3D `track 7` (`0.48`) kiểm lại sau hiệu chỉnh.
+  - **Rework** `track 3` f10–19 (`LBL`): `size_cv 0.111` (lệch 25%). Mở lại khi `size_cv < 0.05`.
+  - **Release** `cam01`, `cam05` (xe đỗ `2.41 / 2.44 px`).
+- `sequence_02`: **Release** cả 3 camera (0 cờ; xe đỗ `1.60–2.07 px`).
+- `sequence_03`:
+  - **Hold** `cam05` f0–13 (`SNS`, đồng bộ; chấp nhận `PRC`): chạy − đỗ `+7.51 px`, dốc `a = 1.981 px/(m/s)`. Mở lại khi bù timestamp và chênh `< 6.0 px`. IoU `track 8 / 10` (`0.44 / 0.42`) kiểm lại sau đồng bộ.
+  - **Rework** `track 2` f6–9 (`LBL`): yaw nhảy `180°`. Mở lại khi `< 120°`.
+  - **Rework** `track 4 & 6` f11–12 (`LBL`, ID swap): `84 m/s`, `850 / 844 m/s²`. Mở lại khi tốc độ bước khung `≤ 40 m/s`.
+  - **Release** `cam01`, `cam03` (chạy − đỗ `−0.48 / +0.17 px`).
+- `sequence_04`:
+  - **Rework** `track 90` f4–11 (`MDL`, box ma; chấp nhận `LBL`): `0` điểm LiDAR trong `8` frame; IoU `0.04` trên `cam01`, `cam05`. Xóa box.
+  - **Rework** `track 5` f0–19 (`LBL`): `l = 9.50 m`. Mở lại khi `l ∈ [3.0, 6.0] m`.
+  - **Rework** `track 8 & 10` f2–14 (`LBL`): BEV IoU `0.95`. Mở lại khi `< 0.70`.
+  - **Release** `cam03` (chạy − đỗ `+1.12 px`).
+- `sequence_05` (Holdout):
+  - **Hold** `cam01` từ frame 12 (`SNS`, calibration): `calib_step 0.75°`; f12–19 xe đỗ `13.40 px`, xe chạy `12.41 px`; CUSUM bắt đầu f12. Mở lại khi hiệu chỉnh lại và xe đỗ `≤ 3.5 px`, `calib_step < 0.5°`.
+  - **Rework** `track 3 & 8` f14–15 (`LBL`, ID swap): `95 / 91 m/s`, `947 / 943 m/s²`. Mở lại khi tốc độ bước khung `≤ 40 m/s`.
+  - **Release** `cam03`, `cam05` (xe đỗ `2.29 / 2.18 px`).
 
 ## 5. Tổng hợp đóng góp và phần nâng cao (nếu có)
 
