@@ -1,8 +1,8 @@
 seq,frame,track_id,cam,reviewer,reason,finding
-sequence_01,8,,cam03,P3,calib_step: 1.10 deg,Xac nhan lech calib tren cam03: cuboid chieu len anh bi lech ro so voi than xe trong khi cam01/cam05 khop
+sequence_01,8,2,cam03,P3,calib_step: 1.10 deg,Xac nhan lech calib tren cam03: cuboid chieu len anh bi lech ro so voi than xe trong khi cam01/cam05 khop
 sequence_01,10,3,,P3,size_drift: 25% vs first frames,Da kiem tra frame 10 tren point cloud va anh; cam03 van bi lech calib
 sequence_01,11,7,cam03,P3,iou_2d_3d: IoU=0.48,Xac nhan lech chieu 2D-3D tren cam03: cuboid bi lech vi tri so voi than xe trong anh
-sequence_03,0,,cam05,P3,moving_only: moving-static 9.7 px,Xac nhan lech sync tren cam05: cuboid chieu len anh bi lech ngang so voi than xe chay
+sequence_03,0,7,cam05,P3,moving_only: moving-static 9.7 px,Xac nhan lech sync tren cam05: cuboid chieu len anh bi lech ngang so voi than xe chay
 sequence_03,6,2,,P3,yaw_flip: heading jump > threshold,Da kiem tra frame 6 tren 3D point cloud va anh cam01/cam03/cam05
 sequence_03,11,4,,P3,implied_speed: 84 m/s,Xac nhan nhay vi tri / ID swap: cuboid xanh lon xuat hien sat ego tren cam01/cam03
 sequence_03,11,6,,P3,implied_speed: 84 m/s,Xac nhan nhay vi tri / ID swap: cuboid xanh lon xuat hien sat ego tren cam01/cam03

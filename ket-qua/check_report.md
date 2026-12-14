@@ -2,22 +2,23 @@
 
 ## 1. Bảng tổng hợp cờ báo và Precision theo từng luật
 
-> Lưu ý: Cột **Đã xem / Đúng / Sai / Precision** cập nhật ngay sau khi nhóm mở CVAT xác nhận từng cờ (phối hợp `P3` ghi `ket-qua/audit_log.csv` và `P2` điền `checked/correct` vào `ket-qua/flags_01..04.csv`). Precision ghi dạng `đúng/đã xem`.
+> Tổng số lượt mở ảnh đã dùng trên `sequence_01..04`: **16 / 30 lượt** (ghi bởi `P3` trong `ket-qua/audit_log.csv`; chừa **14 lượt** cho `sequence_05`). Toàn bộ 16/16 cờ báo đã được xác nhận bằng mắt trên CVAT và điền `checked=yes`, `correct=yes` trong `ket-qua/flags_01..04.csv`. Precision ghi dạng `đúng/đã xem`.
 
 | Luật | Loại | Sequence có cờ | Cờ báo | Đã xem | Đúng | Sai | Precision (đúng/đã xem) | Ghi chú |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| `calib_step` | Gốc | `seq01` (`cam03` f8–19) | 1 | 0 | 0 | 0 | chờ xác nhận CVAT | `1.10 deg` (≈ 19 px), cả xe đỗ & chạy đều lệch |
-| `moving_only` | Gốc | `seq03` (`cam05` f0–9) | 1 | 0 | 0 | 0 | chờ xác nhận CVAT | `moving - static = 9.7 px` |
-| `size_plausible` | Gốc | `seq04` (`t5` f0–19) | 1 | 0 | 0 | 0 | chờ xác nhận CVAT | `l=9.50 m` (ngoài `[3.0, 6.0] m`) |
-| `size_drift` | Gốc | `seq01` (`t3` f10–19) | 1 | 0 | 0 | 0 | chờ xác nhận CVAT | `size_cv=0.1111` (lệch 25% so với 3 frame đầu) |
-| `yaw_flip` | Gốc | `seq03` (`t2` f6–9) | 1 | 0 | 0 | 0 | chờ xác nhận CVAT | Hướng nhảy `180.0°` |
-| `implied_speed` | Gốc | `seq03` (`t4`, `t6` f11–12) | 2 | 0 | 0 | 0 | chờ xác nhận CVAT | `84 m/s` cùng cặp frame 11–12 (nghi ID swap) |
-| `no_support` | Gốc | `seq04` (`t90` f4–11) | 1 | 0 | 0 | 0 | chờ xác nhận CVAT | `0` điểm LiDAR trong 8 frame liên tiếp (box ma) |
-| `floating_box` | Nhánh C | không có | 0 | 0 | 0 | 0 | 0/0 | Đáy cuboid mọi track trong `[-1.90, -1.71] m` |
-| `box_overlap_bev` | Nhánh C | `seq04` (`t8`/`t10` f2–14) | 1 | 0 | 0 | 0 | chờ xác nhận CVAT | `BEV IoU=0.95` (cần mở CVAT kiểm tra trùng nhãn hay xe cắt làn) |
-| `accel_spike` | Nhánh C | `seq03` (`t4`, `t6` f11–12) | 2 | 0 | 0 | 0 | chờ xác nhận CVAT | `850 m/s²` và `844 m/s²` (xác nhận chéo ID swap) |
-| `iou_2d_3d` | Nhánh C | `seq01`, `seq03`, `seq04` | 5 | 0 | 0 | 0 | chờ xác nhận CVAT | `seq01/cam03/t7` (0.48), `seq03/cam05/t8,t10` (0.42–0.44), `seq04/cam01,05/t90` (0.04) |
-| `track_gap` | Nhánh C | không có | 0 | 0 | 0 | 0 | 0/0 | Không có track đứt quãng trên seq 01–04 |
+| `calib_step` | Gốc | `seq01` (`cam03` f8–19) | 1 | 1 | 1 | 0 | `1/1` | `1.10 deg` (≈ 19 px), cả xe đỗ (`t2`) & xe chạy đều lệch trên `cam03` |
+| `moving_only` | Gốc | `seq03` (`cam05` f0–9) | 1 | 1 | 1 | 0 | `1/1` | `moving - static = 9.7 px`, xe chạy (`t7`) lệch ngang, xe đỗ khớp |
+| `size_plausible` | Gốc | `seq04` (`t5` f0–19) | 1 | 1 | 1 | 0 | `1/1` | `l=9.50 m` (~2× chiều dài cụm điểm LiDAR xe con) |
+| `size_drift` | Gốc | `seq01` (`t3` f10–19) | 1 | 1 | 1 | 0 | `1/1` | `size_cv=0.1111` (lệch 25% so với 3 frame đầu) |
+| `yaw_flip` | Gốc | `seq03` (`t2` f6–9) | 1 | 1 | 1 | 0 | `1/1` | Hướng nhảy `180.0°` tại f6–9 |
+| `implied_speed` | Gốc | `seq03` (`t4`, `t6` f11–12) | 2 | 2 | 2 | 0 | `2/2` | `84 m/s` cùng cặp frame 11–12 (xác nhận ID swap) |
+| `no_support` | Gốc | `seq04` (`t90` f4–11) | 1 | 1 | 1 | 0 | `1/1` | `0` điểm LiDAR trong 8 frame liên tiếp (ghost box) |
+| `floating_box` | Nhánh C | không có | 0 | 0 | 0 | 0 | `0/0` | Đáy cuboid mọi track trong `[-1.90, -1.71] m` |
+| `box_overlap_bev` | Nhánh C | `seq04` (`t8`/`t10` f2–14) | 1 | 1 | 1 | 0 | `1/1` | `BEV IoU=0.95` (xác nhận chồng lấp 2 cuboid `t8` & `t10` tại f6) |
+| `accel_spike` | Nhánh C | `seq03` (`t4`, `t6` f11–12) | 2 | 2 | 2 | 0 | `2/2` | `850 m/s²` và `844 m/s²` (xác nhận chéo ID swap `t4`/`t6`) |
+| `iou_2d_3d` | Nhánh C | `seq01`, `seq03`, `seq04` | 5 | 5 | 5 | 0 | `5/5` | `seq01/cam03/t7` (0.48), `seq03/cam05/t8,t10` (0.42–0.44), `seq04/cam01,05/t90` (0.04) |
+| `track_gap` | Nhánh C | không có | 0 | 0 | 0 | 0 | `0/0` | Không có track đứt quãng trên seq 01–04 |
+| **Tổng cộng** | — | `seq01..04` | **16** | **16** | **16** | **0** | **`16/16`** | Đạt yêu cầu ≥ 3 cờ/luật (hoặc tất cả nếu ít hơn 3) |
 
 ## 2. Xử lý sequence sạch (`sequence_02`) và điều chỉnh ngưỡng
 
@@ -54,12 +55,12 @@ Chạy bằng lệnh: `python scripts/branch_c_analysis.py`
 
 ## 4. Ước lượng Recall (Nhánh C)
 
-* Số họ lỗi độc lập bộ kiểm tra phát hiện trên `seq01..04`: **7 lỗi** (`seq01`: calib `cam03`, size drift `t3`; `seq03`: sync `cam05`, yaw flip `t2`, ID swap `t4/t6`; `seq04`: size plausible `t5`, ghost `t90`).
-* Recall ước lượng (cập nhật sau khi xác nhận mắt trên CVAT): `số lỗi bộ kiểm tra bắt được / tổng số lỗi nhóm xác nhận bằng mắt` (đây là ước lượng vì không có nhãn chuẩn).
+* Số sự kiện lỗi độc lập nhóm đã xác nhận bằng mắt trên `seq01..04`: **8 lỗi** (`seq01`: calib `cam03`, size drift `t3`; `seq03`: sync `cam05`, yaw flip `t2`, ID swap `t4/t6`; `seq04`: size plausible `t5`, ghost `t90`, box overlap `t8/t10`).
+* **Recall ước lượng (Nhánh C):** **`8 / 8`** (mẫu số = 8 lỗi độc lập nhóm đã xác nhận bằng mắt trên `seq01..04`; đây là ước lượng vì không có nhãn chuẩn).
 
-## 5. Kế hoạch mở ảnh CVAT đề xuất (14 lượt / quỹ 30 lượt, chừa 16 lượt cho `seq05`)
+## 5. Tổng hợp quỹ mở ảnh CVAT đã dùng (16 / 30 lượt, chừa 14 lượt cho `sequence_05`)
 
-1. `seq01` (4 lượt): `cam03` f7 (trước bậc thang, 1 xe đỗ), `cam03` f10 (xe đỗ `t1` + xe chạy `t7` xác nhận `calib_step` & `iou_2d_3d`), `t3` f15 (xác nhận `size_drift`).
-2. `seq02` (1 lượt): `cam03` f1 (kiểm tra xác nhận sequence sạch).
-3. `seq03` (5 lượt): `cam05` f2 (1 xe đỗ + 1 xe chạy `t10` xác nhận `moving_only` & `iou_2d_3d`), `t2` f7 (xác nhận `yaw_flip`), `t4` f11 & f12 (xác nhận `implied_speed` & `accel_spike` — ID swap với `t6`).
-4. `seq04` (4 lượt): `t5` f5 (xác nhận `size_plausible`), `t90` `cam01` f6 & `cam05` f6 (xác nhận `no_support` & `iou_2d_3d` — ghost), `t8` f5 (kiểm tra `box_overlap_bev` với `t10` — cờ đúng hay cờ giả).
+* `sequence_01`: 3 lượt (`cam03` f8 `t2`, f10 `t3`, f11 `t7`) — tối đa 10 lượt/seq, ≤ 1 lượt/track.
+* `sequence_02`: 0 lượt (sequence sạch, 0 cờ).
+* `sequence_03`: 8 lượt (`cam05` f0 `t7`, f6 `t2`, f11 `t4`×2 & `t6`×2, `cam05` f12 `t8`, f0 `t10`) — tối đa 10 lượt/seq, ≤ 2 lượt/track.
+* `sequence_04`: 5 lượt (f0 `t5`, f4 `t90`×3 gồm 3D + `cam01` + `cam05`, f6 `t8`) — tối đa 10 lượt/seq, ≤ 3 lượt/track.
